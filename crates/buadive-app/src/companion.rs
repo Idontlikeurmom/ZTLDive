@@ -1642,7 +1642,7 @@ fn handle_close_request(s: &mut CompanionState, _tx: &mut Tx) -> CloseResponse {
 }
 
 /// Applies the executable's embedded BUA PNG icon (`buadive.ico` resource #1) to our Win32 window
-/// so the Windows taskbar and Alt-Tab switcher show the crisp BUA Dive logo instead of a generic exe icon.
+/// so the Windows taskbar and Alt-Tab switcher show the crisp ZTLDive logo instead of a generic exe icon.
 #[cfg(windows)]
 fn apply_window_icon_from_exe() {
     use windows::core::{w, PCWSTR};
@@ -1653,7 +1653,7 @@ fn apply_window_icon_from_exe() {
         WM_SETICON,
     };
     unsafe {
-        let hwnd = FindWindowW(PCWSTR::null(), w!("BUA Dive")).unwrap_or_default();
+        let hwnd = FindWindowW(PCWSTR::null(), w!("ZTLDive")).unwrap_or_default();
         if hwnd.0.is_null() {
             return;
         }
@@ -1681,7 +1681,7 @@ pub fn run_rune_companion(deps: Arc<AppDeps>) {
         fonts: FONTS,
         families: FAMILIES,
         ..AppSpec::new(
-            "BUA Dive",
+            "ZTLDive",
             (1140.0, 720.0),
             CompanionState::preview_demo,
             view,
@@ -2090,7 +2090,7 @@ mod tests {
 
     fn runtime(close_to_tray: bool) -> rune::Runtime<CompanionState> {
         let app = App::new(AppSpec::new(
-            "BUA Dive test",
+            "ZTLDive test",
             (1140.0, 720.0),
             CompanionState::preview_demo,
             view,
@@ -2159,6 +2159,34 @@ mod tests {
         // The already-shipped presets stay untouched.
         assert!(providers::openai::PRESETS.iter().any(|(l, u)| *l == "Groq (Fast)" && u.contains("api.groq.com")));
         assert!(providers::openai::PRESETS.iter().any(|(l, u)| *l == "OpenRouter" && u.contains("openrouter.ai")));
+        assert!(providers::openai::PRESETS.iter().any(|(l, u)| *l == "NVIDIA NIM" && u == "https://integrate.api.nvidia.com/v1"));
+    }
+
+    #[test]
+    fn nvidia_nim_preset_sets_only_the_openai_byok_endpoint() {
+        let url = providers::openai::PRESETS.iter().find(|(label, _)| *label == "NVIDIA NIM").unwrap().1;
+        let parsed = reqwest::Url::parse(url).unwrap();
+        assert_eq!(parsed.scheme(), "https");
+        assert_eq!(parsed.host_str(), Some("integrate.api.nvidia.com"));
+        assert_eq!(parsed.path(), "/v1");
+
+        let mut state = CompanionState::preview_demo();
+        state.tab = ActiveTab::Models;
+        state.settings_page = 0;
+        state.cfg_snapshot.provider = ProviderKind::OpenAiByok;
+        state.model_edit = TextEdit::new("meta/llama-3.1-8b-instruct");
+        state.openai_key_edit = TextEdit::new("test-key");
+        let mut rt = preview_runtime(state, (1140., 720.), 1.);
+        rt.frame(0.);
+        assert_eq!(rt.state.cfg_snapshot.byok.openai_base_url, "");
+
+        rt.click("byok-preset-NVIDIA NIM");
+        rt.frame(0.1);
+        let cfg = &rt.state.cfg_snapshot;
+        assert_eq!(cfg.byok.openai_base_url, "https://integrate.api.nvidia.com/v1");
+        assert_eq!(cfg.byok.openai_api_key, "test-key");
+        assert_eq!(cfg.model, "meta/llama-3.1-8b-instruct");
+        assert_eq!(cfg.provider, ProviderKind::OpenAiByok);
     }
 
     #[test]
