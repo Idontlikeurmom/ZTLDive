@@ -2,7 +2,7 @@
 
 <img src="assets/cursor.png" width="60" alt="">
 
-# BUA Dive
+# ZTLDive
 
 **A Ultra Fast Computer Use Agent for Windows, macOS and Linux, built in Rust.**
 
@@ -26,7 +26,7 @@ Press **Alt+Shift+Space** to talk, or type in the companion app. **Esc** or the 
 
 ## Bring your own subscription
 
-Already signed in to a supported CLI? Choose it under **Settings → Providers** and use the model access you already have. BUA Dive connects to **ChatGPT via Codex, Claude Code, Antigravity, Cursor, OpenCode, Grok, Kiro and Pi**. You can switch providers without buying a separate BUA Dive plan.
+Already signed in to a supported CLI? Choose it under **Settings → Providers** and use the model access you already have. BUA Dive connects to **ChatGPT via Codex, Claude Code, Antigravity, Cursor, OpenCode, Grok, Kiro and Pi**. You can switch providers without buying a separate ZTLDive plan.
 
 Your provider’s model access, quotas and charges still apply. If you choose an OpenAI, Anthropic or Gemini API key instead, your provider bills that usage separately. Speech recognition and local desktop shortcuts run on your PC.
 
